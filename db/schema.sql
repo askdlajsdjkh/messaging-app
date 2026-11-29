@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS Messages (
     Timestamp INTEGER NOT NULL
 ) STRICT;
 
--- again, does indexes needed?
+-- again, are indexes needed?
 CREATE INDEX IF NOT EXISTS idx_messages_chat_id ON Messages(Chat_Id, Id);
 CREATE INDEX IF NOT EXISTS idx_chat_members_chat_id ON Chat_Members(Chat_Id);
 CREATE INDEX IF NOT EXISTS idx_chats_owner ON Chats(Owner);

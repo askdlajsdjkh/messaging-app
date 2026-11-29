@@ -5,7 +5,7 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import { expressjwt, type Request as JWTRequest } from 'express-jwt';
 
-import { DBClient } from './lib/db.ts';
+import { DBClient } from './db/db.ts';
 import { validateSaltedHash } from './lib/crypto.ts';
 import {
     getEnvKey,
@@ -29,7 +29,7 @@ const JWTMiddleware = expressjwt({ secret: JWT_PRIVATE_KEY, algorithms: [ 'HS256
 
 /* Database ******************************************************************/
 
-const db = new DBClient();
+const db = new DBClient(getEnvKey('DB_PATH'));
 
 
 
@@ -77,7 +77,7 @@ app.get('/', (req, res) =>
 });
 
 
-app.post('/api/register', async (req, res) =>
+app.post('/api/register', (req, res) =>
 {
     const { username, password } = req.body;
     if (!isNonEmptyString(username) || !isNonEmptyString(password))
@@ -92,20 +92,20 @@ app.post('/api/register', async (req, res) =>
         return;
     }
 
-    if (await db.isUserExists(username))
+    if (db.isUserExists(username))
     {
         res.status(409).send({ error: 'Such user already exists.' });
         return;
     }
 
-    await db.addNewUser(username, password);
+    db.addUser(username, password);
 
     res.json({
         token: jwt.sign({ username }, JWT_PRIVATE_KEY),
     });
 });
 
-app.post('/api/login', async (req, res) =>
+app.post('/api/login', (req, res) =>
 {
     const { username, password } = req.body;
     if (!isNonEmptyString(username) || !isNonEmptyString(password))
@@ -114,8 +114,8 @@ app.post('/api/login', async (req, res) =>
         return;
     }
 
-    const user = await db.getUser(username);
-    if (user === null || !validateSaltedHash(password, user.password, user.salt))
+    const user = db.getUser(username);
+    if (user === null || !validateSaltedHash(password, user.Password, user.Salt))
     {
         res.status(401).send({ error: 'User does not exists or credentials are wrong.' });
         return;
@@ -127,7 +127,7 @@ app.post('/api/login', async (req, res) =>
 });
 
 
-app.get('/api/user', async (req: JWTRequest, res) =>
+app.get('/api/user', (req: JWTRequest, res) =>
 {
     const username = req.auth?.['username'];
     if (!isNonEmptyString(username))
@@ -136,7 +136,7 @@ app.get('/api/user', async (req: JWTRequest, res) =>
         return;
     }
 
-    const user = await db.getUserAPI(username);
+    const user = db.getUser(username);
     if (user === null)
     {
         res.status(401).send({ error: 'User does not exists or credentials are wrong.' });
@@ -144,13 +144,12 @@ app.get('/api/user', async (req: JWTRequest, res) =>
     }
 
     res.json({
-        username: user.username,
-        chats: user.chats,
+        username: user.Username,
     });
 });
 
 
-app.post('/api/chat/create', async (req: JWTRequest, res) =>
+app.post('/api/chat/create', (req: JWTRequest, res) =>
 {
     const owner = req.auth?.['username'];
     if (!isNonEmptyString(owner))
@@ -166,7 +165,7 @@ app.post('/api/chat/create', async (req: JWTRequest, res) =>
         return;
     }
 
-    const chatId = await db.addNewChat(chat_name, owner);
+    const chatId = db.addChat(chat_name, owner);
     if (chatId === null)
     {
         res.status(400).send({ error: 'Unable to create new chat.' });

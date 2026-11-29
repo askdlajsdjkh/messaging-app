@@ -4,18 +4,6 @@ export function isNonEmptyString(v: any): v is string
     return typeof v === 'string' && v.length > 0;
 }
 
-export function throwError(err: Error | string): never
-{
-    if (typeof err === 'string')
-    {
-        throw new Error(err);
-    }
-    else
-    {
-        throw err;
-    }
-}
-
 
 export function getEnvKey(key: string, fallback?: string): string
 {
