@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { hashS, uuid, type SaltedHash } from '../lib/crypto.ts';
 
-import type { TableChat, TableUser } from './schema.d.ts';
+import type { TableChat, TableUser } from './schema.js';
 
 
 export interface User {

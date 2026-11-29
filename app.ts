@@ -5,7 +5,7 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import { expressjwt, type Request as JWTRequest } from 'express-jwt';
 
-import { DBClient } from './db/db.ts';
+import { DBClient } from './db/client.ts';
 import { validateSaltedHash } from './lib/crypto.ts';
 import {
     getEnvKey,
